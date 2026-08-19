@@ -195,7 +195,7 @@
   <!-- Log a purchase -->
   <div class="panel">
     <h2>Log a Purchase</h2>
-    <label class="field-label" for="date">Date &amp; Time</label>
+    <label class="field-label" for="date">Date</label>
     <input type="date" id="date" required>
 
     <div class="purchase-grid">
@@ -259,7 +259,7 @@
   <div class="panel">
     <h2 class="log-heading-unleaded91">Unleaded 91 Log</h2>
     <table id="u91LogTable">
-      <thead><tr><th>Date &amp; Time</th><th>Liters</th><th>Price/L (PHP)</th><th>Total (PHP)</th><th>Notes</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Date</th><th>Liters</th><th>Price/L (PHP)</th><th>Total (PHP)</th><th>Notes</th><th>Actions</th></tr></thead>
       <tbody id="u91LogBody"></tbody>
     </table>
     <div class="totals-bar">
@@ -272,7 +272,7 @@
   <div class="panel">
     <h2 class="log-heading-premium95">Premium 95 Log</h2>
     <table id="p95LogTable">
-      <thead><tr><th>Date &amp; Time</th><th>Liters</th><th>Price/L (PHP)</th><th>Total (PHP)</th><th>Notes</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Date</th><th>Liters</th><th>Price/L (PHP)</th><th>Total (PHP)</th><th>Notes</th><th>Actions</th></tr></thead>
       <tbody id="p95LogBody"></tbody>
     </table>
     <div class="totals-bar">
@@ -281,7 +281,7 @@
     </div>
   </div>
 
-  <div style="text-align:center; font-size:0.68rem; color:var(--muted); margin-top:8px;">Build v12 — date-only (no time), bigger red Delete button</div>
+  <div style="text-align:center; font-size:0.68rem; color:var(--muted); margin-top:8px;">Build v13 — fixed Excel date shifting one day back, fixed leftover "Date & Time" labels</div>
 </div>
 
 <script>
@@ -652,6 +652,14 @@
     const allDays = [...new Set(purchases.map(dayKey))].sort();
     const moneyFmt = '#,##0.00';
     const dtFmt = 'mm/dd/yyyy';
+    // ExcelJS serializes Date objects using their UTC components. Building a Date
+    // from local midnight (e.g. "T00:00:00") gets shifted back a calendar day in
+    // any timezone ahead of UTC once written to the file. Building it directly from
+    // UTC components that match the intended calendar date avoids that shift.
+    const localDateOnly = dateStr => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    };
 
     allDays.forEach(day => {
       const uEntries = purchases
@@ -666,11 +674,11 @@
         const u = uEntries[i];
         const p = pEntries[i];
         const row = sheet.addRow({
-          u_dt: u ? new Date(u.date + 'T00:00:00') : null,
+          u_dt: u ? localDateOnly(u.date) : null,
           u_liters: u ? +u.liters.toFixed(2) : null,
           u_amt: u ? +(u.liters * u.price).toFixed(2) : null,
           u_price: u ? u.price : null,
-          p_dt: p ? new Date(p.date + 'T00:00:00') : null,
+          p_dt: p ? localDateOnly(p.date) : null,
           p_liters: p ? +p.liters.toFixed(2) : null,
           p_amt: p ? +(p.liters * p.price).toFixed(2) : null,
           p_price: p ? p.price : null
@@ -685,7 +693,7 @@
       const uAmt = sum(uEntries, e => e.liters * e.price);
       const pLiters = sum(pEntries, e => e.liters);
       const pAmt = sum(pEntries, e => e.liters * e.price);
-      const dayLabel = new Date(day + 'T00:00:00').toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+      const dayLabel = localDateOnly(day).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
       const totalRow = sheet.addRow({
         u_dt: `TOTAL — ${dayLabel}`,

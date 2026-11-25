@@ -1,0 +1,44 @@
+/* ============================================================
+   RAJA Gas Refilling Station — Design Tokens
+   ============================================================ */
+:root {
+  /* Surface */
+  --paper: #eef2f8;
+  --ink: #1b2430;
+  --muted: #5c6b7c;
+  --line: #c7d3e2;
+  --panel: #ffffff;
+
+  /* Pump bezel */
+  --bezel: #0e131c;
+  --bezel-2: #1c2634;
+  --lcd-bg: #05080d;
+
+  /* Fuel accents */
+  --u91: #35c35f;
+  --u91-dim: #1c7a3a;
+  --p95: #e6484d;
+  --p95-dim: #a8272c;
+
+  /* Actions */
+  --accent: #2f6fed;
+  --accent-dark: #1d49b0;
+  --danger: #b3261e;
+  --success: #1a8a4a;
+  --warning: #c97a1a;
+
+  /* Spacing */
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 16px;
+  --gap-lg: 24px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Fonts */
+  --font-body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+}

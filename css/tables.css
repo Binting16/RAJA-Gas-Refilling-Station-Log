@@ -1,0 +1,81 @@
+/* ============================================================
+   Tables — Sale log tables, today summary
+   ============================================================ */
+
+/* Today's revenue */
+.today-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.today-stat {
+  background: #f2f5fa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.today-stat .stat-label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.today-stat .stat-value { font-size: 1.35rem; font-weight: 700; }
+.today-stat .stat-sub   { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+.today-stat.unleaded91 .stat-value { color: var(--u91-dim); }
+.today-stat.premium95 .stat-value  { color: var(--p95-dim); }
+.today-stat.total { background: #eaf0fd; border-color: #b9cdf5; }
+.today-stat.total .stat-value { color: var(--accent-dark); }
+
+/* Log tables */
+.table-scroll { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--line);
+  white-space: nowrap;
+}
+td input, td select {
+  padding: 4px 6px;
+  font-size: 0.82rem;
+  margin: 0;
+  min-height: 36px;
+}
+
+.price-delta { display: block; font-size: 0.72rem; margin-top: 2px; }
+.price-up   { color: var(--danger); }
+.price-down { color: var(--accent-dark); }
+
+.empty-row td { text-align: center; color: var(--muted); padding: 24px 0; }
+.actions-cell { white-space: normal; display: flex; flex-wrap: wrap; gap: 4px; }
+
+.totals-bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.warn { color: var(--danger); }
+
+.log-heading-unleaded91 { color: var(--u91-dim) !important; }
+.log-heading-premium95  { color: var(--p95-dim) !important; }
+
+@media (max-width: 640px) {
+  .today-summary { grid-template-columns: 1fr; }
+}

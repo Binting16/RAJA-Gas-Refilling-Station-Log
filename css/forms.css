@@ -1,0 +1,154 @@
+/* ============================================================
+   Forms — Inputs, buttons, labels, purchase form layout
+   ============================================================ */
+label.field-label {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+input[type="date"],
+input[type="number"],
+input[type="month"],
+input[type="text"],
+select, textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-family: inherit;
+  min-height: 44px;
+}
+
+/* Purchase form grid */
+.purchase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+  margin-top: 14px;
+}
+.purchase-col {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.purchase-col.unleaded91 { border-top: 3px solid var(--u91); }
+.purchase-col.premium95  { border-top: 3px solid var(--p95); }
+.purchase-col h3 {
+  font-size: 0.82rem;
+  margin: 0 0 4px;
+  letter-spacing: 0.02em;
+}
+.purchase-col.unleaded91 h3 { color: var(--u91-dim); }
+.purchase-col.premium95 h3  { color: var(--p95-dim); }
+
+.or-divider {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin: 4px 0 -4px;
+}
+.calc-hint {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--success);
+  margin-top: 3px;
+  min-height: 1.1em;
+}
+.rate-preview {
+  background: #f2f5fa;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  font-size: 0.8rem;
+  margin-top: 10px;
+  color: var(--ink);
+}
+.rate-preview strong { color: var(--accent-dark); }
+
+/* Quick amount buttons */
+.quick-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.quick-amt-btn {
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #f8fafc;
+  color: var(--accent-dark);
+  cursor: pointer;
+  min-height: 36px;
+  min-width: 60px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.quick-amt-btn:hover {
+  background: #eaf0fd;
+  border-color: var(--accent);
+}
+
+/* Buttons */
+button.submit-btn {
+  background-color: var(--accent);
+  color: white;
+  padding: 9px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-top: 12px;
+  width: 100%;
+  min-height: 44px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+button.submit-btn:hover { background-color: var(--accent-dark); }
+button.submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background-color: white;
+  color: var(--accent-dark);
+  border: 1px solid var(--accent);
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.88rem;
+  margin-top: 16px;
+  min-height: 44px;
+}
+button.secondary:hover { background-color: #eaf0fd; }
+
+button.danger { background-color: var(--danger); color: white; border: none; }
+button.danger:hover { background-color: #8a1e18; }
+
+button.small {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  margin: 2px 6px 2px 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: white;
+  min-height: 36px;
+}
+button.small.danger {
+  background-color: var(--danger);
+  color: white;
+  border: 1px solid #7f1a15;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(179,38,30,0.35);
+}
+button.small.danger:hover { background-color: #8a1e18; }
+
+@media (max-width: 640px) {
+  .purchase-grid { grid-template-columns: 1fr; gap: 14px 0; }
+}

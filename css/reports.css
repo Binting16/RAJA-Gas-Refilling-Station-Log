@@ -1,0 +1,158 @@
+/* ============================================================
+   Reports — Daily / Monthly / Annual views
+   ============================================================ */
+
+/* Tab buttons */
+.report-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  background: #f2f5fa;
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+.report-tab {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+  min-height: 40px;
+}
+.report-tab.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(47,111,237,0.3);
+}
+.report-tab:not(.active):hover {
+  background: rgba(47,111,237,0.08);
+  color: var(--accent-dark);
+}
+
+/* Date navigation */
+.report-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.report-nav button {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--accent-dark);
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.report-nav button:hover { background: #eaf0fd; }
+.report-nav .report-date-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 180px;
+  text-align: center;
+}
+.report-nav input[type="date"],
+.report-nav input[type="month"] {
+  width: auto;
+  min-width: 160px;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Summary cards (reuses .today-summary grid) */
+.report-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.report-stat {
+  background: #f2f5fa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+.report-stat .stat-label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.report-stat .stat-value { font-size: 1.3rem; font-weight: 700; }
+.report-stat .stat-sub   { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+.report-stat.unleaded91 .stat-value { color: var(--u91-dim); }
+.report-stat.premium95 .stat-value  { color: var(--p95-dim); }
+.report-stat.total { background: #eaf0fd; border-color: #b9cdf5; }
+.report-stat.total .stat-value { color: var(--accent-dark); }
+
+/* Report detail table */
+.report-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  margin-top: 8px;
+}
+.report-detail-table th {
+  background: #f8fafc;
+  padding: 10px 8px;
+  font-size: 0.7rem;
+}
+.report-detail-table td { padding: 8px; }
+.report-detail-table .grand-total td {
+  font-weight: 700;
+  background: #eaf0fd;
+  border-top: 2px solid var(--accent);
+}
+
+/* Export panel */
+.export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.export-row .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.export-row .field label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.export-row .field input,
+.export-row .field select {
+  min-width: 140px;
+  width: auto;
+  margin: 0;
+}
+.export-row button {
+  min-height: 44px;
+}
+
+@media (max-width: 640px) {
+  .report-summary { grid-template-columns: 1fr; }
+  .report-nav { flex-wrap: wrap; }
+  .export-row { flex-direction: column; align-items: stretch; }
+  .export-row .field input,
+  .export-row .field select { min-width: 100%; }
+}

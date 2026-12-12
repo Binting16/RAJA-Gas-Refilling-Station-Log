@@ -236,20 +236,15 @@ Provide a ready-to-deploy `gas/Code.gs` script that sets up and maintains a **6-
 
 ---
 
-## 5. Additional UX & Export Suggestions (For User Review)
+## 5. Confirmed Decisions & UX Scope
 
-These are recommended enhancements to discuss/confirm before implementation:
-
-1. **Amount-First Input + "Cash Tendered → Change (Sukli)" Helper:**
-   - Customers usually buy by peso amount (e.g., *"₱200 Unleaded"*). Making Amount Paid prominent with `[₱50] [₱100] [₱200] [₱500] [₱1,000]` buttons and an optional *"Cash Given → Change"* field saves attendants from using a separate calculator.
-2. **Payment Method Pill (`Cash` / `GCash` / `Other`):**
-   - 1-tap toggle (defaults to `Cash`) so end-of-day cash drawer reconciliation vs. GCash is effortless.
-3. **5-Second "Undo" Toast on Sale Logged:**
-   - Shows `✓ Logged ₱100.00 Unleaded 91 [Undo]` so accidental taps can be undone with 1 tap without hunting through the log table.
-4. **Optional 4-Digit Settings PIN:**
-   - Keeps daily logging open and fast, while protecting **⚙️ Settings** (Price changes & 1 kL Tank Refills) from accidental taps by staff/others.
-5. **Tank Inventory Reconciliation Sheet in Excel/Sheets:**
-   - `Beginning Tank Level + Refills - Liters Sold = Ending Tank Level` per day/month — very useful for BIR fuel inventory audits.
+- **Week definition:** **Monday – Sunday** (ISO week).
+- **Payment tracking:** **Cash only** — keep the purchase form minimal (no payment-method selector). Keep quick-amount buttons (`₱100`, `₱200`, `₱500`, `₱1,000`) and live `Liters ↔ Amount` hints.
+- **Settings access:** **No PIN lock** for now — Settings modal/panel opens directly.
+- **Volume correction:** **Removed completely** — tank volume is strictly managed via **1 kL Tank Refills** in Settings and automatic deductions from logged sales (plus edit/delete restorations).
+- **Recommended UX additions to include:**
+  - **5-Second "Undo" Toast on Sale Logged:** `✓ Logged ₱100.00 Unleaded 91 [Undo]` so accidental taps can be reversed in 1 tap.
+  - **Tank Inventory Reconciliation:** Can be included in `Daily Summary` / `Monthly Summary` or as a dedicated summary block (`Refills - Sold`) for BIR fuel inventory audits.
 
 ---
 

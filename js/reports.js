@@ -1,22 +1,21 @@
 // ============================================================
-// Reports — Daily / Monthly / Annual views
+// Reports — Daily / Weekly (Mon–Sun) / Monthly / Annual views
 // ============================================================
 
 import { getSalesByDateRange } from './db.js';
 import { subscribe } from './state.js';
 import {
-  fmt2, formatPeso, formatDatePH, formatMonthPH,
-  todayStr, currentMonthStr, shiftDate, shiftMonth,
-  getMonthRange, getYearRange, fuelLabel
+  fmt2, formatPeso, formatDatePH, formatMonthPH, formatTime12h,
+  todayStr, currentMonthStr, shiftDate, shiftWeek, shiftMonth,
+  getWeekRange, getMonthRange, getYearRange, fuelLabel, escapeHtml
 } from './utils.js';
 
-let currentView = 'daily';   // 'daily' | 'monthly' | 'annual'
-let currentDate  = todayStr();         // "YYYY-MM-DD"
-let currentMonth = currentMonthStr();  // "YYYY-MM"
-let currentYear  = new Date().getFullYear();
+let currentView  = 'daily';          // 'daily' | 'weekly' | 'monthly' | 'annual'
+let currentDate  = todayStr();       // "YYYY-MM-DD" (used for daily & weekly anchor)
+let currentMonth = currentMonthStr();
+let currentYear  = parseInt(todayStr().slice(0, 4), 10);
 
 export function initReports() {
-  // Tab buttons
   document.querySelectorAll('.report-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       currentView = btn.dataset.view;
@@ -27,38 +26,37 @@ export function initReports() {
     });
   });
 
-  // Navigation buttons
   document.getElementById('report-prev').addEventListener('click', () => navigate(-1));
   document.getElementById('report-next').addEventListener('click', () => navigate(1));
 
-  // Date/month input changes
   document.getElementById('report-date-input').addEventListener('change', (e) => {
-    currentDate = e.target.value;
-    loadReport();
+    if (e.target.value) {
+      currentDate = e.target.value;
+      updateNavUI();
+      loadReport();
+    }
   });
   document.getElementById('report-month-input').addEventListener('change', (e) => {
-    currentMonth = e.target.value;
-    loadReport();
+    if (e.target.value) {
+      currentMonth = e.target.value;
+      loadReport();
+    }
   });
   document.getElementById('report-year-select').addEventListener('change', (e) => {
-    currentYear = parseInt(e.target.value);
+    currentYear = parseInt(e.target.value, 10);
     loadReport();
   });
 
-  // Populate year dropdown
   populateYears();
   updateNavUI();
   loadReport();
 
-  // Auto-refresh reports whenever sales data changes
-  subscribe('sales', () => {
-    loadReport();
-  });
+  subscribe('sales', () => loadReport());
 }
 
 function populateYears() {
   const sel = document.getElementById('report-year-select');
-  const thisYear = new Date().getFullYear();
+  const thisYear = parseInt(todayStr().slice(0, 4), 10);
   sel.innerHTML = '';
   for (let y = thisYear; y >= thisYear - 5; y--) {
     sel.innerHTML += `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`;
@@ -69,27 +67,39 @@ function updateNavUI() {
   const dateInput  = document.getElementById('report-date-input');
   const monthInput = document.getElementById('report-month-input');
   const yearSelect = document.getElementById('report-year-select');
+  const weekLabel  = document.getElementById('report-week-label');
 
-  dateInput.style.display  = currentView === 'daily' ? '' : 'none';
+  dateInput.style.display  = (currentView === 'daily' || currentView === 'weekly') ? '' : 'none';
   monthInput.style.display = currentView === 'monthly' ? '' : 'none';
   yearSelect.style.display = currentView === 'annual' ? '' : 'none';
 
   dateInput.value  = currentDate;
   monthInput.value = currentMonth;
   yearSelect.value = currentYear;
+
+  if (weekLabel) {
+    if (currentView === 'weekly') {
+      const wr = getWeekRange(currentDate);
+      weekLabel.textContent = `Week ${wr.isoWeek}: ${wr.label}`;
+      weekLabel.style.display = '';
+    } else {
+      weekLabel.style.display = 'none';
+    }
+  }
 }
 
 function navigate(dir) {
   if (currentView === 'daily') {
     currentDate = shiftDate(currentDate, dir);
-    document.getElementById('report-date-input').value = currentDate;
+  } else if (currentView === 'weekly') {
+    currentDate = shiftWeek(currentDate, dir);
   } else if (currentView === 'monthly') {
     currentMonth = shiftMonth(currentMonth, dir);
-    document.getElementById('report-month-input').value = currentMonth;
   } else {
     currentYear += dir;
     populateYears();
   }
+  updateNavUI();
   loadReport();
 }
 
@@ -98,6 +108,10 @@ async function loadReport() {
   if (currentView === 'daily') {
     start = currentDate;
     end   = currentDate;
+  } else if (currentView === 'weekly') {
+    const range = getWeekRange(currentDate);
+    start = range.start;
+    end   = range.end;
   } else if (currentView === 'monthly') {
     const range = getMonthRange(currentMonth);
     start = range.start;
@@ -110,7 +124,7 @@ async function loadReport() {
 
   try {
     const sales = await getSalesByDateRange(start, end);
-    renderReport(sales, start, end);
+    renderReport(sales);
   } catch (e) {
     console.error('Failed to load report:', e);
     document.getElementById('report-content').innerHTML =
@@ -118,8 +132,7 @@ async function loadReport() {
   }
 }
 
-function renderReport(sales, start, end) {
-  // Summary cards
+function renderReport(sales) {
   const u91 = sales.filter(s => s.gasType === 'unleaded91');
   const p95 = sales.filter(s => s.gasType === 'premium95');
 
@@ -128,14 +141,13 @@ function renderReport(sales, start, end) {
   const p95Liters  = p95.reduce((s, p) => s + p.liters, 0);
   const p95Revenue = p95.reduce((s, p) => s + p.totalAmount, 0);
 
-  document.getElementById('rpt-u91-revenue').textContent = formatPeso(u91Revenue);
-  document.getElementById('rpt-u91-liters').textContent  = `${fmt2(u91Liters)} L`;
-  document.getElementById('rpt-p95-revenue').textContent = formatPeso(p95Revenue);
-  document.getElementById('rpt-p95-liters').textContent  = `${fmt2(p95Liters)} L`;
+  document.getElementById('rpt-u91-revenue').textContent   = formatPeso(u91Revenue);
+  document.getElementById('rpt-u91-liters').textContent    = `${fmt2(u91Liters)} L`;
+  document.getElementById('rpt-p95-revenue').textContent   = formatPeso(p95Revenue);
+  document.getElementById('rpt-p95-liters').textContent    = `${fmt2(p95Liters)} L`;
   document.getElementById('rpt-total-revenue').textContent = formatPeso(u91Revenue + p95Revenue);
   document.getElementById('rpt-total-liters').textContent  = `${fmt2(u91Liters + p95Liters)} L`;
 
-  // Detail table
   const content = document.getElementById('report-content');
 
   if (sales.length === 0) {
@@ -145,8 +157,8 @@ function renderReport(sales, start, end) {
 
   if (currentView === 'daily') {
     content.innerHTML = renderDailyDetail(sales);
-  } else if (currentView === 'monthly') {
-    content.innerHTML = renderMonthlyDetail(sales);
+  } else if (currentView === 'weekly' || currentView === 'monthly') {
+    content.innerHTML = renderDayBreakdown(sales);
   } else {
     content.innerHTML = renderAnnualDetail(sales);
   }
@@ -155,17 +167,18 @@ function renderReport(sales, start, end) {
 function renderDailyDetail(sales) {
   let html = `<div class="table-scroll"><table class="report-detail-table">
     <thead><tr>
-      <th>Fuel</th><th>Liters</th><th>₱/L</th><th>Total</th><th>Customer</th><th>Notes</th>
+      <th>Time</th><th>Fuel</th><th>Liters</th><th>₱/L</th><th>Total</th><th>Customer</th><th>Notes</th>
     </tr></thead><tbody>`;
 
   sales.forEach(s => {
     html += `<tr>
+      <td>${formatTime12h(s.time)}</td>
       <td>${fuelLabel(s.gasType)}</td>
       <td>${fmt2(s.liters)}</td>
       <td>${formatPeso(s.pricePerLiter)}</td>
       <td>${formatPeso(s.totalAmount)}</td>
-      <td>${s.customerName || ''}</td>
-      <td>${s.notes || ''}</td>
+      <td>${escapeHtml(s.customerName || '')}</td>
+      <td>${escapeHtml(s.notes || '')}</td>
     </tr>`;
   });
 
@@ -173,8 +186,7 @@ function renderDailyDetail(sales) {
   return html;
 }
 
-function renderMonthlyDetail(sales) {
-  // Group by day
+function renderDayBreakdown(sales) {
   const byDay = {};
   sales.forEach(s => {
     if (!byDay[s.date]) byDay[s.date] = [];
@@ -220,10 +232,9 @@ function renderMonthlyDetail(sales) {
 }
 
 function renderAnnualDetail(sales) {
-  // Group by month
   const byMonth = {};
   sales.forEach(s => {
-    const m = s.date.slice(0, 7); // "YYYY-MM"
+    const m = s.date.slice(0, 7);
     if (!byMonth[m]) byMonth[m] = [];
     byMonth[m].push(s);
   });
@@ -266,5 +277,4 @@ function renderAnnualDetail(sales) {
   return html;
 }
 
-// Expose loadReport for external refresh
 export { loadReport as refreshReports };

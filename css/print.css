@@ -11,9 +11,10 @@
 
   /* Hide interactive elements */
   .pumps,
+  .settings-trigger-btn,
+  .modal-backdrop,
   #sale-form-panel,
   #toast-container,
-  .pump-controls,
   .export-row,
   .report-tabs,
   .report-nav button,

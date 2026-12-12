@@ -1,5 +1,5 @@
 /* ============================================================
-   Base — Reset, body, typography, layout shell
+   Base — Reset, body, typography, header bar, toast system
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -12,13 +12,41 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.container { max-width: 920px; margin: 0 auto; }
+.container { max-width: 940px; margin: 0 auto; }
 
-h1 {
+/* ---- Header bar ---- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.app-header h1 {
   font-size: 1.55rem;
   letter-spacing: 0.02em;
-  margin: 0 0 22px;
+  margin: 0;
   color: var(--accent-dark);
+}
+.settings-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--panel);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  min-height: 44px;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.settings-trigger-btn:hover {
+  background: #eaf0fd;
+  box-shadow: 0 2px 6px rgba(47,111,237,0.18);
 }
 
 /* ---- Panel card ---- */
@@ -42,7 +70,7 @@ h1 {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 9999;
+  z-index: 10050;
   display: flex;
   flex-direction: column-reverse;
   gap: 8px;
@@ -52,28 +80,39 @@ h1 {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
+  gap: 10px;
+  padding: 12px 16px;
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
   font-weight: 600;
   color: #fff;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-  animation: toast-in 0.3s ease-out;
-  max-width: 340px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  animation: toast-in 0.25s ease-out;
+  max-width: 380px;
 }
 .toast.success { background: var(--success); }
 .toast.error   { background: var(--danger); }
 .toast.warning { background: var(--warning); }
-.toast .toast-close {
+.toast-action {
   margin-left: auto;
+  background: rgba(255,255,255,0.22);
+  border: 1px solid rgba(255,255,255,0.5);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.toast-action:hover { background: rgba(255,255,255,0.35); }
+.toast .toast-close {
   background: none;
   border: none;
   color: #fff;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   cursor: pointer;
-  padding: 0 0 0 8px;
-  opacity: 0.8;
+  padding: 0 0 0 4px;
+  opacity: 0.85;
 }
 .toast .toast-close:hover { opacity: 1; }
 
@@ -82,10 +121,10 @@ h1 {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ---- Responsive ---- */
 @media (max-width: 640px) {
-  body { padding: 16px 10px 48px; }
-  h1 { font-size: 1.3rem; }
+  body { padding: 14px 10px 48px; }
+  .app-header h1 { font-size: 1.28rem; }
+  .settings-trigger-btn { width: 100%; justify-content: center; }
   #toast-container { left: 10px; right: 10px; bottom: 12px; }
   .toast { max-width: 100%; }
 }

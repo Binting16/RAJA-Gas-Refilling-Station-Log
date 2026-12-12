@@ -1,5 +1,5 @@
 /* ============================================================
-   Pump Dashboard — LCD panels, tank controls
+   Pump Dashboard — Clean Read-Only LCD panels & tank gauge
    ============================================================ */
 .pumps {
   display: grid;
@@ -47,25 +47,51 @@
 .lcd-label {
   font-size: 0.66rem;
   letter-spacing: 0.1em;
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.42);
 }
-.lcd-value { font-size: 1.5rem; line-height: 1; }
-.lcd-unit  { font-size: 0.7rem; margin-left: 4px; color: rgba(255,255,255,0.4); }
-.lcd-sub   { font-size: 0.62rem; color: rgba(255,255,255,0.3); margin-top: -2px; }
+.lcd-value { font-size: 1.55rem; line-height: 1; }
+.lcd-unit  { font-size: 0.72rem; margin-left: 4px; color: rgba(255,255,255,0.45); }
+.lcd-sub-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.64rem;
+  color: rgba(255,255,255,0.38);
+  margin-top: 6px;
+}
 
 .pump.unleaded91 .lcd-value { color: var(--u91); text-shadow: 0 0 8px rgba(53,195,95,0.55); }
 .pump.premium95 .lcd-value  { color: var(--p95); text-shadow: 0 0 8px rgba(230,72,77,0.55); }
 
+/* Tank fill gauge bar */
+.tank-bar-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.tank-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.pump.unleaded91 .tank-bar-fill { background: var(--u91); }
+.pump.premium95 .tank-bar-fill  { background: var(--p95); }
+.pump.low-warning .tank-bar-fill { background: #f87171; }
+
 /* Low-tank warning bar */
 .low-tank-banner {
   display: none;
-  margin-top: 8px;
-  padding: 6px 10px;
-  background: rgba(230,72,77,0.15);
-  border: 1px solid rgba(230,72,77,0.4);
+  margin-top: 10px;
+  padding: 7px 10px;
+  background: rgba(230,72,77,0.18);
+  border: 1px solid rgba(230,72,77,0.45);
   border-radius: 6px;
-  color: #f87171;
-  font-size: 0.72rem;
+  color: #fca5a5;
+  font-size: 0.74rem;
   text-align: center;
   font-weight: 600;
   animation: pulse-warn 1.5s ease-in-out infinite;
@@ -76,43 +102,6 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.65; }
 }
-
-/* Controls */
-.pump-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-}
-.pump-controls .row { display: flex; gap: 6px; }
-.pump-controls .ctrl-label {
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
-  margin-top: 4px;
-}
-.pump-controls input {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 7px;
-  border-radius: 5px;
-  border: 1px solid #444;
-  background: #f4f2ea;
-  font-size: 0.78rem;
-}
-.pump-controls button {
-  padding: 6px 10px;
-  font-size: 0.72rem;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  background: var(--bezel-2);
-  color: #e8e6dd;
-  white-space: nowrap;
-}
-.pump.unleaded91 .pump-controls button:hover { background: var(--u91-dim); }
-.pump.premium95 .pump-controls button:hover  { background: var(--p95-dim); }
 
 @media (max-width: 640px) {
   .pumps { grid-template-columns: 1fr; }

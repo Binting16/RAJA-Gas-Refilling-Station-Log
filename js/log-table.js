@@ -1,10 +1,13 @@
 // ============================================================
-// Log Table — Sale records with inline edit & delete
+// Log Table — Sale records with Date & Time, inline edit & delete
 // ============================================================
 
 import { subscribe, getTank, getState } from './state.js';
 import { updateSale, deleteSale, updateTankLevel } from './db.js';
-import { fmt2, formatPeso, prefixOf, fuelLabel, escapeHtml, todayStr, toast } from './utils.js';
+import {
+  fmt2, formatPeso, fuelLabel, escapeHtml,
+  todayStr, formatDatePH, formatTime12h, buildTimestampPH, toast
+} from './utils.js';
 
 export function initLogTables() {
   subscribe('sales', renderAll);
@@ -28,7 +31,7 @@ function renderToday(sales) {
   const u91Liters  = u91Entries.reduce((s, p) => s + p.liters, 0);
   const p95Liters  = p95Entries.reduce((s, p) => s + p.liters, 0);
 
-  document.getElementById('u91-today').textContent        = formatPeso(u91Revenue);
+  document.getElementById('u91-today').textContent         = formatPeso(u91Revenue);
   document.getElementById('u91-today-liters').textContent  = `${fmt2(u91Liters)} L`;
   document.getElementById('p95-today').textContent         = formatPeso(p95Revenue);
   document.getElementById('p95-today-liters').textContent  = `${fmt2(p95Liters)} L`;
@@ -39,33 +42,37 @@ function renderToday(sales) {
 function renderLogFor(allSales, gasType, tbodyId, prefix) {
   const tbody = document.getElementById(tbodyId);
   tbody.innerHTML = '';
-  const entries = allSales.filter(p => p.gasType === gasType);
+  // Entries are in chronological order (oldest -> newest)
+  const chronological = allSales.filter(p => p.gasType === gasType);
 
-  if (entries.length === 0) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No purchases logged yet.</td></tr>';
+  if (chronological.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No purchases logged yet.</td></tr>';
   }
 
+  // Compute price-change delta chronologically first, then display newest-first
   let lastPrice;
   let allTimeRevenue = 0;
-
-  entries.forEach(p => {
+  const enriched = chronological.map(p => {
     allTimeRevenue += p.totalAmount;
-    const row = document.createElement('tr');
-
-    // Price change indicator
-    let priceCellHtml = `₱${fmt2(p.pricePerLiter)}`;
+    let deltaHtml = '';
     if (lastPrice !== undefined && lastPrice !== p.pricePerLiter) {
       const diff = p.pricePerLiter - lastPrice;
       const cls = diff > 0 ? 'price-up' : 'price-down';
       const arrow = diff > 0 ? '▲' : '▼';
-      priceCellHtml += `<span class="price-delta ${cls}">${arrow} ${diff > 0 ? '+' : ''}₱${fmt2(diff)} vs last</span>`;
+      deltaHtml = `<span class="price-delta ${cls}">${arrow} ${diff > 0 ? '+' : ''}₱${fmt2(diff)} vs last</span>`;
     }
     lastPrice = p.pricePerLiter;
+    return { ...p, deltaHtml };
+  });
 
+  // Display newest first
+  [...enriched].reverse().forEach(p => {
+    const row = document.createElement('tr');
     row.innerHTML = `
-      <td>${p.date}</td>
+      <td>${formatDatePH(p.date)}</td>
+      <td>${formatTime12h(p.time)}</td>
       <td>${fmt2(p.liters)}</td>
-      <td>${priceCellHtml}</td>
+      <td>₱${fmt2(p.pricePerLiter)}${p.deltaHtml}</td>
       <td>${formatPeso(p.totalAmount)}</td>
       <td>${p.customerName ? escapeHtml(p.customerName) : ''}</td>
       <td>${p.notes ? escapeHtml(p.notes) : ''}</td>
@@ -78,11 +85,10 @@ function renderLogFor(allSales, gasType, tbodyId, prefix) {
   });
 
   document.getElementById(`${prefix}-entryCount`).textContent =
-    `${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}`;
+    `${chronological.length} entr${chronological.length === 1 ? 'y' : 'ies'}`;
   document.getElementById(`${prefix}-totalRevenue`).textContent =
     `All-time: ${formatPeso(allTimeRevenue)}`;
 
-  // Wire edit/delete buttons
   tbody.querySelectorAll('[data-edit]').forEach(btn =>
     btn.addEventListener('click', () => startEdit(allSales, btn.dataset.edit, tbody))
   );
@@ -97,13 +103,16 @@ function startEdit(allSales, docId, tbody) {
   const row = [...tbody.children].find(r => r.querySelector(`[data-edit="${docId}"]`));
   if (!row) return;
 
+  const shortTime = p.time ? p.time.slice(0, 5) : '';
+
   row.innerHTML = `
     <td><input type="date" value="${p.date}" data-field="date"></td>
+    <td><input type="time" value="${shortTime}" data-field="time"></td>
     <td><input type="number" step="0.1" value="${p.liters}" data-field="liters" style="width:70px"></td>
     <td><input type="number" step="0.01" value="${p.pricePerLiter}" data-field="price" style="width:80px"></td>
     <td>—</td>
-    <td><input type="text" value="${p.customerName || ''}" data-field="customer" placeholder="Name"></td>
-    <td><input type="text" value="${p.notes || ''}" data-field="notes" placeholder="Notes"></td>
+    <td><input type="text" value="${escapeHtml(p.customerName || '')}" data-field="customer" placeholder="Name"></td>
+    <td><input type="text" value="${escapeHtml(p.notes || '')}" data-field="notes" placeholder="Notes"></td>
     <td class="actions-cell">
       <button type="button" class="small" data-save="${docId}">Save</button>
       <button type="button" class="small" data-cancel>Cancel</button>
@@ -119,11 +128,13 @@ function startEdit(allSales, docId, tbody) {
 }
 
 async function saveEdit(original, row) {
-  const newDate    = row.querySelector('[data-field="date"]').value;
-  const newLiters  = parseFloat(row.querySelector('[data-field="liters"]').value);
-  const newPrice   = parseFloat(row.querySelector('[data-field="price"]').value);
+  const newDate     = row.querySelector('[data-field="date"]').value;
+  const rawTime     = row.querySelector('[data-field="time"]').value;
+  const newTime     = rawTime ? (rawTime.length === 5 ? `${rawTime}:00` : rawTime) : (original.time || '');
+  const newLiters   = parseFloat(row.querySelector('[data-field="liters"]').value);
+  const newPrice    = parseFloat(row.querySelector('[data-field="price"]').value);
   const newCustomer = row.querySelector('[data-field="customer"]').value.trim();
-  const newNotes   = row.querySelector('[data-field="notes"]').value.trim();
+  const newNotes    = row.querySelector('[data-field="notes"]').value.trim();
 
   if (isNaN(newLiters) || isNaN(newPrice) || newLiters < 0 || newPrice < 0) {
     toast('Enter valid numbers for Liters and Price Per Liter.', 'error');
@@ -131,19 +142,20 @@ async function saveEdit(original, row) {
   }
 
   const tank = getTank(original.gasType);
-  const available = Math.min(tank.capacity, tank.level + original.liters);
+  const available = Math.min(tank.capacity || 1000, tank.level + original.liters);
   if (newLiters > available) {
     toast(`Not enough ${fuelLabel(original.gasType)} for this change (only ${fmt2(available)} L available).`, 'error');
     return;
   }
 
   try {
-    // Adjust tank: add back old liters, deduct new
-    const newTankLevel = available - newLiters;
+    const newTankLevel = parseFloat((available - newLiters).toFixed(2));
     await updateTankLevel(original.gasType, newTankLevel);
 
     await updateSale(original.id, {
       date: newDate,
+      time: newTime,
+      timestamp: buildTimestampPH(newDate, newTime),
       liters: parseFloat(newLiters.toFixed(2)),
       pricePerLiter: newPrice,
       totalAmount: parseFloat((newLiters * newPrice).toFixed(2)),
@@ -165,7 +177,7 @@ async function handleDelete(allSales, docId) {
 
   try {
     const tank = getTank(p.gasType);
-    const newLevel = Math.min(tank.capacity, tank.level + p.liters);
+    const newLevel = Math.min(tank.capacity || 1000, parseFloat((tank.level + p.liters).toFixed(2)));
     await updateTankLevel(p.gasType, newLevel);
     await deleteSale(docId);
     toast('Entry deleted.', 'success');

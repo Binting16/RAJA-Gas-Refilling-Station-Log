@@ -1,428 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAJA Gas Refilling Station</title>
-
-<!-- Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-
-<!-- ExcelJS for .xlsx export -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-
-<!-- Modular CSS -->
-<link rel="stylesheet" href="css/variables.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/pump-dashboard.css">
-<link rel="stylesheet" href="css/forms.css">
-<link rel="stylesheet" href="css/settings.css">
-<link rel="stylesheet" href="css/tables.css">
-<link rel="stylesheet" href="css/reports.css">
-<link rel="stylesheet" href="css/print.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website closed</title>
+<style>
+  :root { color-scheme: dark; --sky:#1b222c; --low:#343e4b; --text:#c3ccd6; --dim:#7f8b99; --sign:#4a4f55; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    min-height:100vh; overflow:hidden; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:24px; text-align:center;
+    background:linear-gradient(var(--sky), var(--low)); color:var(--text);
+    font-family:Georgia, "Times New Roman", serif;
+  }
+  .rain span {
+    position:fixed; top:-60px; width:1px; height:50px; pointer-events:none;
+    background:linear-gradient(transparent, #9fb1c466);
+    animation:fall linear infinite;
+  }
+  @keyframes fall { to { transform:translateY(calc(100vh + 120px)); } }
+  .hanger {
+    transform-origin:50% 0; animation:sway 7s ease-in-out infinite;
+    display:flex; flex-direction:column; align-items:center; margin-bottom:56px;
+  }
+  .strings { width:150px; height:50px; }
+  .sign {
+    background:var(--sign); border:3px solid #2a2e33; border-radius:6px;
+    padding:16px 40px; font-size:2.4rem; color:#b9bec4;
+  }
+  @keyframes sway { 0%,100% { transform:rotate(6deg); } 50% { transform:rotate(10deg); } }
+  p { max-width:30ch; font-size:clamp(1.2rem, 4vw, 1.7rem); line-height:1.7; font-style:italic; }
+  .candle { margin-top:56px; width:14px; height:44px; background:var(--dim); border-radius:2px; position:relative; }
+  .candle::before { content:""; position:absolute; left:6px; top:-8px; width:2px; height:8px; background:#222; }
+  .smoke {
+    position:absolute; left:5px; top:-22px; width:4px; height:14px; border-radius:50%;
+    background:#c3ccd688; filter:blur(3px); animation:smoke 4s ease-out infinite;
+  }
+  @keyframes smoke { from { opacity:.9; transform:none; } to { opacity:0; transform:translate(10px,-36px) scale(2); } }
+  @media (prefers-reduced-motion:reduce) {
+    .rain { display:none; }
+    .hanger, .smoke { animation:none; }
+    .hanger { transform:rotate(8deg); }
+  }
+</style>
 </head>
 <body>
+  <div class="rain" aria-hidden="true"></div>
 
-<div class="container">
-  <header class="app-header">
-    <h1>⛽ RAJA Gas Refilling Station</h1>
-    <button type="button" class="settings-trigger-btn" id="open-settings-btn">
-      ⚙️ Settings (Prices &amp; 1kL Refills)
-    </button>
-  </header>
-
-  <!-- ============================================================
-       SECTION 1: Read-Only Pump Dashboards (1 kL Tanks)
-       ============================================================ -->
-  <div class="pumps">
-    <!-- Unleaded 91 -->
-    <div class="pump unleaded91" id="u91-pump">
-      <div class="pump-title">Unleaded 91 (Regular)</div>
-      <div class="lcd">
-        <div class="lcd-row">
-          <span class="lcd-label">VOLUME</span>
-          <span><span class="lcd-value" id="u91-volume">0.00</span><span class="lcd-unit">L</span></span>
-        </div>
-        <div class="lcd-row">
-          <span class="lcd-label">RATE ₱/L</span>
-          <span><span class="lcd-value" id="u91-rate">--.--</span></span>
-        </div>
-        <div class="tank-bar-track"><div class="tank-bar-fill" id="u91-tank-bar"></div></div>
-        <div class="lcd-sub-row">
-          <span id="u91-cap-note">Capacity: 1,000.00 L</span>
-          <span id="u91-pct-note">0% full</span>
-        </div>
-      </div>
-      <div class="low-tank-banner" id="u91-low-banner"></div>
-    </div>
-
-    <!-- Premium 95 -->
-    <div class="pump premium95" id="p95-pump">
-      <div class="pump-title">Premium 95</div>
-      <div class="lcd">
-        <div class="lcd-row">
-          <span class="lcd-label">VOLUME</span>
-          <span><span class="lcd-value" id="p95-volume">0.00</span><span class="lcd-unit">L</span></span>
-        </div>
-        <div class="lcd-row">
-          <span class="lcd-label">RATE ₱/L</span>
-          <span><span class="lcd-value" id="p95-rate">--.--</span></span>
-        </div>
-        <div class="tank-bar-track"><div class="tank-bar-fill" id="p95-tank-bar"></div></div>
-        <div class="lcd-sub-row">
-          <span id="p95-cap-note">Capacity: 1,000.00 L</span>
-          <span id="p95-pct-note">0% full</span>
-        </div>
-      </div>
-      <div class="low-tank-banner" id="p95-low-banner"></div>
-    </div>
+  <div class="hanger">
+    <svg class="strings" viewBox="0 0 150 50" aria-hidden="true">
+      <path d="M10 50 L75 4 L140 50" fill="none" stroke="#7f8b99" stroke-width="2"/>
+      <circle cx="75" cy="4" r="4" fill="#7f8b99"/>
+    </svg>
+    <h1 class="sign">Closed</h1>
   </div>
 
-  <!-- ============================================================
-       SECTION 2: Log a Purchase (Cash Only, Date + Time)
-       ============================================================ -->
-  <div class="panel" id="sale-form-panel">
-    <h2>Log a Purchase (Cash)</h2>
+  <p>This website is now closed since no valid/noticeable support has been given to the creator.</p>
 
-    <div class="datetime-row">
-      <div>
-        <label class="field-label" for="date">Date</label>
-        <input type="date" id="date" required>
-      </div>
-      <div>
-        <label class="field-label" for="sale-time">Time</label>
-        <input type="time" id="sale-time" required>
-      </div>
-      <button type="button" class="now-btn" id="sale-now-btn" title="Set to current PH date &amp; time">⏱ Now</button>
-    </div>
+  <div class="candle" aria-hidden="true"><div class="smoke"></div></div>
 
-    <div class="purchase-grid">
-      <!-- Unleaded 91 column -->
-      <div class="purchase-col unleaded91">
-        <h3>Unleaded 91</h3>
-        <label class="field-label" for="u91-liters">Liters Sold</label>
-        <input type="number" id="u91-liters" step="0.1" min="0">
-        <div class="calc-hint" id="u91-liters-hint"></div>
-        <div class="or-divider">— or —</div>
-        <label class="field-label" for="u91-amtpaid">Amount Paid (₱)</label>
-        <input type="number" id="u91-amtpaid" step="0.01" min="0">
-        <div class="calc-hint" id="u91-amount-hint"></div>
-        <div class="quick-amounts" id="u91-quick-amounts">
-          <button type="button" class="quick-amt-btn" data-amount="100">₱100</button>
-          <button type="button" class="quick-amt-btn" data-amount="200">₱200</button>
-          <button type="button" class="quick-amt-btn" data-amount="500">₱500</button>
-          <button type="button" class="quick-amt-btn" data-amount="1000">₱1,000</button>
-        </div>
-        <label class="field-label" for="u91-customer">Customer Name <span style="font-size:0.72rem;color:var(--muted);">(optional)</span></label>
-        <input type="text" id="u91-customer" placeholder="e.g. Juan dela Cruz">
-        <label class="field-label" for="u91-notes">Notes</label>
-        <textarea id="u91-notes" rows="2"></textarea>
-        <div class="rate-preview" id="u91-preview">Rate not set — open ⚙️ Settings.</div>
-        <button type="button" class="submit-btn" id="u91-submit">Log Unleaded 91 Sale</button>
-      </div>
-
-      <!-- Premium 95 column -->
-      <div class="purchase-col premium95">
-        <h3>Premium 95</h3>
-        <label class="field-label" for="p95-liters">Liters Sold</label>
-        <input type="number" id="p95-liters" step="0.1" min="0">
-        <div class="calc-hint" id="p95-liters-hint"></div>
-        <div class="or-divider">— or —</div>
-        <label class="field-label" for="p95-amtpaid">Amount Paid (₱)</label>
-        <input type="number" id="p95-amtpaid" step="0.01" min="0">
-        <div class="calc-hint" id="p95-amount-hint"></div>
-        <div class="quick-amounts" id="p95-quick-amounts">
-          <button type="button" class="quick-amt-btn" data-amount="100">₱100</button>
-          <button type="button" class="quick-amt-btn" data-amount="200">₱200</button>
-          <button type="button" class="quick-amt-btn" data-amount="500">₱500</button>
-          <button type="button" class="quick-amt-btn" data-amount="1000">₱1,000</button>
-        </div>
-        <label class="field-label" for="p95-customer">Customer Name <span style="font-size:0.72rem;color:var(--muted);">(optional)</span></label>
-        <input type="text" id="p95-customer" placeholder="e.g. Juan dela Cruz">
-        <label class="field-label" for="p95-notes">Notes</label>
-        <textarea id="p95-notes" rows="2"></textarea>
-        <div class="rate-preview" id="p95-preview">Rate not set — open ⚙️ Settings.</div>
-        <button type="button" class="submit-btn" id="p95-submit">Log Premium 95 Sale</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       SECTION 3: Today's Revenue
-       ============================================================ -->
-  <div class="panel">
-    <h2>Today's Revenue</h2>
-    <div class="today-summary">
-      <div class="today-stat unleaded91">
-        <span class="stat-label">Unleaded 91</span>
-        <span class="stat-value" id="u91-today">₱0.00</span>
-        <span class="stat-sub" id="u91-today-liters">0.00 L</span>
-      </div>
-      <div class="today-stat premium95">
-        <span class="stat-label">Premium 95</span>
-        <span class="stat-value" id="p95-today">₱0.00</span>
-        <span class="stat-sub" id="p95-today-liters">0.00 L</span>
-      </div>
-      <div class="today-stat total">
-        <span class="stat-label">Total Today</span>
-        <span class="stat-value" id="total-today">₱0.00</span>
-        <span class="stat-sub" id="total-today-liters">0.00 L</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       SECTION 4: Reports (Daily / Weekly / Monthly / Annual)
-       ============================================================ -->
-  <div class="panel">
-    <h2>📊 Reports</h2>
-
-    <div class="report-tabs">
-      <button class="report-tab active" data-view="daily">Daily</button>
-      <button class="report-tab" data-view="weekly">Weekly</button>
-      <button class="report-tab" data-view="monthly">Monthly</button>
-      <button class="report-tab" data-view="annual">Annual</button>
-    </div>
-
-    <div class="report-nav">
-      <button id="report-prev" title="Previous">◀</button>
-      <input type="date" id="report-date-input">
-      <input type="month" id="report-month-input" style="display:none;">
-      <select id="report-year-select" style="display:none;width:auto;min-width:100px;"></select>
-      <button id="report-next" title="Next">▶</button>
-    </div>
-    <div id="report-week-label" style="display:none;text-align:center;font-weight:700;font-size:0.88rem;color:var(--accent-dark);margin:-8px 0 12px;"></div>
-
-    <div class="report-summary">
-      <div class="report-stat unleaded91">
-        <span class="stat-label">Unleaded 91</span>
-        <span class="stat-value" id="rpt-u91-revenue">₱0.00</span>
-        <span class="stat-sub" id="rpt-u91-liters">0.00 L</span>
-      </div>
-      <div class="report-stat premium95">
-        <span class="stat-label">Premium 95</span>
-        <span class="stat-value" id="rpt-p95-revenue">₱0.00</span>
-        <span class="stat-sub" id="rpt-p95-liters">0.00 L</span>
-      </div>
-      <div class="report-stat total">
-        <span class="stat-label">Total</span>
-        <span class="stat-value" id="rpt-total-revenue">₱0.00</span>
-        <span class="stat-sub" id="rpt-total-liters">0.00 L</span>
-      </div>
-    </div>
-
-    <div id="report-content"></div>
-  </div>
-
-  <!-- ============================================================
-       SECTION 5: Export & Google Sheets Sync
-       ============================================================ -->
-  <div class="panel">
-    <h2>📥 Export &amp; Backup</h2>
-    <div class="export-row">
-      <div class="field">
-        <label for="export-start">From</label>
-        <input type="date" id="export-start">
-      </div>
-      <div class="field">
-        <label for="export-end">To</label>
-        <input type="date" id="export-end">
-      </div>
-      <div class="field">
-        <label for="export-fuel">Fuel</label>
-        <select id="export-fuel">
-          <option value="all">All</option>
-          <option value="unleaded91">Unleaded 91</option>
-          <option value="premium95">Premium 95</option>
-        </select>
-      </div>
-      <button class="secondary" id="export-csv-btn">Export CSV</button>
-      <button class="secondary" id="export-xlsx-btn">Export Excel (.xlsx)</button>
-      <button class="secondary" id="export-sheets-btn">📋 Sync to Google Sheets</button>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       SECTION 6: Unleaded 91 Log
-       ============================================================ -->
-  <div class="panel">
-    <h2 class="log-heading-unleaded91">Unleaded 91 Log</h2>
-    <div class="table-scroll">
-      <table id="u91LogTable">
-        <thead><tr>
-          <th>Date</th><th>Time</th><th>Liters</th><th>Price/L</th><th>Total</th><th>Customer</th><th>Notes</th><th>Actions</th>
-        </tr></thead>
-        <tbody id="u91LogBody"></tbody>
-      </table>
-    </div>
-    <div class="totals-bar">
-      <span id="u91-entryCount">0 entries</span>
-      <span id="u91-totalRevenue">All-time: ₱0.00</span>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       SECTION 7: Premium 95 Log
-       ============================================================ -->
-  <div class="panel">
-    <h2 class="log-heading-premium95">Premium 95 Log</h2>
-    <div class="table-scroll">
-      <table id="p95LogTable">
-        <thead><tr>
-          <th>Date</th><th>Time</th><th>Liters</th><th>Price/L</th><th>Total</th><th>Customer</th><th>Notes</th><th>Actions</th>
-        </tr></thead>
-        <tbody id="p95LogBody"></tbody>
-      </table>
-    </div>
-    <div class="totals-bar">
-      <span id="p95-entryCount">0 entries</span>
-      <span id="p95-totalRevenue">All-time: ₱0.00</span>
-    </div>
-  </div>
-
-  <div class="footer-version" style="text-align:center; font-size:0.68rem; color:var(--muted); margin-top:8px;">
-    Build v15 (v2.0) — Date &amp; Time logging, Settings (Prices &amp; 1kL Refills), Weekly reports, Auto-totaling Excel &amp; Google Sheets
-  </div>
-</div>
-
-<!-- ============================================================
-     MODAL: Settings (Fuel Prices, 1 kL Tank Refills, Audit History)
-     ============================================================ -->
-<div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-  <div class="modal-dialog">
-    <div class="modal-header">
-      <h2 id="settings-modal-title">⚙️ Station Settings — Prices &amp; 1 kL Tank Refills</h2>
-      <button type="button" class="modal-close-btn" id="close-settings-btn" aria-label="Close Settings">×</button>
-    </div>
-    <div class="modal-body">
-
-      <!-- Fuel Prices -->
-      <div class="settings-section">
-        <h3>₱ Fuel Price Settings (Auto-Logged on Change)</h3>
-        <div class="settings-grid">
-          <!-- U91 Price -->
-          <div class="settings-card u91">
-            <div class="settings-card-title">
-              <strong>Unleaded 91</strong>
-              <span class="settings-current-badge" id="u91-settings-cur-rate">Not set</span>
-            </div>
-            <label class="field-label" for="u91-set-rate-input">New Price (₱/L)</label>
-            <input type="number" id="u91-set-rate-input" step="0.01" min="0" placeholder="e.g. 65.75">
-            <label class="field-label" for="u91-set-rate-note">Reason / Note <span style="font-size:0.72rem;">(optional)</span></label>
-            <input type="text" id="u91-set-rate-note" placeholder="e.g. Weekly price rollback">
-            <button type="button" class="submit-btn" id="u91-set-rate-btn">Update Unleaded Price</button>
-          </div>
-
-          <!-- P95 Price -->
-          <div class="settings-card p95">
-            <div class="settings-card-title">
-              <strong>Premium 95</strong>
-              <span class="settings-current-badge" id="p95-settings-cur-rate">Not set</span>
-            </div>
-            <label class="field-label" for="p95-set-rate-input">New Price (₱/L)</label>
-            <input type="number" id="p95-set-rate-input" step="0.01" min="0" placeholder="e.g. 72.50">
-            <label class="field-label" for="p95-set-rate-note">Reason / Note <span style="font-size:0.72rem;">(optional)</span></label>
-            <input type="text" id="p95-set-rate-note" placeholder="e.g. Weekly price rollback">
-            <button type="button" class="submit-btn" id="p95-set-rate-btn">Update Premium Price</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 1 kL Tank Refills -->
-      <div class="settings-section">
-        <h3>🚛 1,000 L (1 kL) Tank Refill / Delivery</h3>
-        <div class="settings-grid">
-          <!-- U91 Refill -->
-          <div class="settings-card u91">
-            <div class="settings-card-title">
-              <strong>Unleaded 91 Tank</strong>
-              <span class="settings-current-badge" id="u91-settings-cur-vol">0.00 / 1,000.00 L</span>
-            </div>
-            <label class="field-label" for="u91-refill-liters">Liters Delivered</label>
-            <input type="number" id="u91-refill-liters" step="0.1" min="0" max="1000" placeholder="e.g. 500">
-            <button type="button" class="fill-full-btn" id="u91-fill-full-btn">⬆ Fill to 1,000 L</button>
-            <div class="refill-datetime-row">
-              <div>
-                <label class="field-label" for="u91-refill-date">Date</label>
-                <input type="date" id="u91-refill-date">
-              </div>
-              <div>
-                <label class="field-label" for="u91-refill-time">Time</label>
-                <input type="time" id="u91-refill-time">
-              </div>
-            </div>
-            <label class="field-label" for="u91-refill-dr">Supplier / DR # <span style="font-size:0.72rem;">(optional)</span></label>
-            <input type="text" id="u91-refill-dr" placeholder="e.g. DR-4419">
-            <label class="field-label" for="u91-refill-note">Notes <span style="font-size:0.72rem;">(optional)</span></label>
-            <input type="text" id="u91-refill-note" placeholder="e.g. Morning delivery">
-            <button type="button" class="submit-btn" id="u91-refill-btn">Log Unleaded Refill</button>
-          </div>
-
-          <!-- P95 Refill -->
-          <div class="settings-card p95">
-            <div class="settings-card-title">
-              <strong>Premium 95 Tank</strong>
-              <span class="settings-current-badge" id="p95-settings-cur-vol">0.00 / 1,000.00 L</span>
-            </div>
-            <label class="field-label" for="p95-refill-liters">Liters Delivered</label>
-            <input type="number" id="p95-refill-liters" step="0.1" min="0" max="1000" placeholder="e.g. 500">
-            <button type="button" class="fill-full-btn" id="p95-fill-full-btn">⬆ Fill to 1,000 L</button>
-            <div class="refill-datetime-row">
-              <div>
-                <label class="field-label" for="p95-refill-date">Date</label>
-                <input type="date" id="p95-refill-date">
-              </div>
-              <div>
-                <label class="field-label" for="p95-refill-time">Time</label>
-                <input type="time" id="p95-refill-time">
-              </div>
-            </div>
-            <label class="field-label" for="p95-refill-dr">Supplier / DR # <span style="font-size:0.72rem;">(optional)</span></label>
-            <input type="text" id="p95-refill-dr" placeholder="e.g. DR-4420">
-            <label class="field-label" for="p95-refill-note">Notes <span style="font-size:0.72rem;">(optional)</span></label>
-            <input type="text" id="p95-refill-note" placeholder="e.g. Morning delivery">
-            <button type="button" class="submit-btn" id="p95-refill-btn">Log Premium Refill</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Google Sheets Backup -->
-      <div class="settings-section">
-        <h3>📋 Google Sheets Backup (gas/Code.gs)</h3>
-        <div class="sheets-row">
-          <input type="url" id="settings-sheets-url" placeholder="https://script.google.com/macros/s/.../exec">
-          <button type="button" class="small" id="save-sheets-url-btn">Save URL</button>
-          <button type="button" class="small" id="settings-sync-now-btn">Sync Now</button>
-        </div>
-        <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:0.82rem;color:var(--muted);">
-          <input type="checkbox" id="settings-sheets-autosync" style="width:auto;min-height:auto;margin:0;">
-          Auto-sync note: Click "Sync to Google Sheets" anytime (deduplicated by ID).
-        </label>
-      </div>
-
-      <!-- Refill & Price Change History -->
-      <div class="settings-section">
-        <h3>📜 Refill &amp; Price Change History</h3>
-        <div class="table-scroll">
-          <table>
-            <thead><tr>
-              <th>Date &amp; Time</th><th>Fuel</th><th>Action</th><th>Change</th><th>Notes</th>
-            </tr></thead>
-            <tbody id="tank-history-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- Toast notifications container -->
-<div id="toast-container"></div>
-
-<!-- App entry point (ES module) -->
-<script type="module" src="js/app.js"></script>
-
+<script>
+  const rain = document.querySelector('.rain');
+  for (let i = 0; i < 70; i++) {
+    const d = document.createElement('span');
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.animationDuration = 0.9 + Math.random() * 1.2 + 's';
+    d.style.animationDelay = -Math.random() * 2 + 's';
+    rain.appendChild(d);
+  }
+</script>
 </body>
 </html>
